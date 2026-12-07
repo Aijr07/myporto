@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.myporto-ahmad.my.id/sitemap.xml
+
