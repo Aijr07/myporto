@@ -1,98 +1,116 @@
 document.addEventListener("DOMContentLoaded", function () {
-  const header = document.getElementById("header");
-  const navToggle = document.getElementById("nav-toggle");
-  const navMenu = document.getElementById("nav-menu");
-  const navLinks = document.querySelectorAll(".nav-link");
-  const sections = document.querySelectorAll("section[id]");
-  const revealItems = document.querySelectorAll(".reveal");
-  const backToTop = document.getElementById("back-to-top");
-  const year = document.getElementById("year");
+  var header = document.getElementById("header");
+  var navToggle = document.getElementById("nav-toggle");
+  var navMenu = document.getElementById("nav-menu");
+  var navLinks = document.querySelectorAll(".nav-link");
+  var sections = document.querySelectorAll("section[id]");
+  var backToTop = document.getElementById("back-to-top");
+  var year = document.getElementById("year");
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  if (year) year.textContent = new Date().getFullYear();
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
+
+  var navTargets = new Set(
+    Array.prototype.map.call(navLinks, function (link) {
+      return link.getAttribute("href");
+    })
+  );
 
   function closeMenu() {
+    if (!navMenu || !navToggle) return;
     navMenu.classList.remove("open");
     navToggle.classList.remove("open");
     navToggle.setAttribute("aria-expanded", "false");
     navToggle.setAttribute("aria-label", "Buka menu");
   }
 
-  navToggle.addEventListener("click", function () {
-    const isOpen = navMenu.classList.toggle("open");
-    navToggle.classList.toggle("open", isOpen);
-    navToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    navToggle.setAttribute("aria-label", isOpen ? "Tutup menu" : "Buka menu");
-  });
+  if (navToggle && navMenu) {
+    navToggle.addEventListener("click", function () {
+      var isOpen = navMenu.classList.toggle("open");
+      navToggle.classList.toggle("open", isOpen);
+      navToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      navToggle.setAttribute("aria-label", isOpen ? "Tutup menu" : "Buka menu");
+    });
 
-  navLinks.forEach(function (link) {
-    link.addEventListener("click", closeMenu);
-  });
+    navLinks.forEach(function (link) {
+      link.addEventListener("click", closeMenu);
+    });
 
-  document.addEventListener("click", function (event) {
-    if (!navMenu.contains(event.target) && !navToggle.contains(event.target)) {
-      closeMenu();
-    }
-  });
+    document.addEventListener("click", function (event) {
+      if (!navMenu.contains(event.target) && !navToggle.contains(event.target)) {
+        closeMenu();
+      }
+    });
 
-  function onScroll() {
-    header.classList.toggle("scrolled", window.scrollY > 20);
-    backToTop.classList.toggle("show", window.scrollY > 400);
-    highlightNav();
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && navMenu.classList.contains("open")) {
+        closeMenu();
+        navToggle.focus();
+      }
+    });
   }
 
   function highlightNav() {
-    const scrollY = window.scrollY + 120;
-    let current = "";
+    var scrollY = window.scrollY + 130;
+    var current = "home";
     sections.forEach(function (section) {
-      if (scrollY >= section.offsetTop) current = section.id;
+      var hash = "#" + section.id;
+      if (navTargets.has(hash) && scrollY >= section.offsetTop) {
+        current = section.id;
+      }
     });
     navLinks.forEach(function (link) {
       link.classList.toggle("active", link.getAttribute("href") === "#" + current);
     });
   }
 
-  let ticking = false;
-  window.addEventListener("scroll", function () {
-    if (!ticking) {
-      window.requestAnimationFrame(function () {
-        onScroll();
-        ticking = false;
-      });
-      ticking = true;
+  function onScroll() {
+    if (header) {
+      header.classList.toggle("scrolled", window.scrollY > 16);
     }
-  });
-  onScroll();
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(
-      function (entries, obs) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-    revealItems.forEach(function (item) { observer.observe(item); });
-  } else {
-    revealItems.forEach(function (item) { item.classList.add("visible"); });
+    if (backToTop) {
+      backToTop.classList.toggle("show", window.scrollY > 400);
+    }
+    highlightNav();
   }
 
-  backToTop.addEventListener("click", function () {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+  var ticking = false;
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!ticking) {
+        window.requestAnimationFrame(function () {
+          onScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+  onScroll();
 
-  document.querySelectorAll(".project__link").forEach(function (link) {
-    var href = (link.getAttribute("href") || "").trim();
-    if (!href || href === "#") link.remove();
-  });
+  if (backToTop) {
+    backToTop.addEventListener("click", function () {
+      window.scrollTo({
+        top: 0,
+        behavior: reducedMotion ? "auto" : "smooth"
+      });
+    });
+  }
 
   initImageZoom();
 
   function initImageZoom() {
-    var zoomIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+    var zoomIcon =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/>' +
+      '<path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+
+    var mediaContainers = document.querySelectorAll(".media");
+    if (!mediaContainers.length) return;
 
     var lightbox = document.createElement("div");
     lightbox.className = "lightbox";
@@ -105,9 +123,9 @@ document.addEventListener("DOMContentLoaded", function () {
       '<button type="button" class="lightbox__close" aria-label="Tutup">&times;</button>' +
       '<button type="button" class="lightbox__nav lightbox__nav--prev" aria-label="Gambar sebelumnya">&#8249;</button>' +
       '<figure class="lightbox__figure">' +
-        '<img class="lightbox__img" alt="">' +
-        '<figcaption class="lightbox__caption"></figcaption>' +
-      '</figure>' +
+      '<img class="lightbox__img" alt="">' +
+      '<figcaption class="lightbox__caption"></figcaption>' +
+      "</figure>" +
       '<button type="button" class="lightbox__nav lightbox__nav--next" aria-label="Gambar berikutnya">&#8250;</button>';
     document.body.appendChild(lightbox);
 
@@ -120,17 +138,15 @@ document.addEventListener("DOMContentLoaded", function () {
     var currentIndex = 0;
     var lastFocused = null;
 
-    document.querySelectorAll(".media:not(.media--cert)").forEach(function (media) {
-      var imgs = media.querySelectorAll("img");
-      if (!imgs.length) return;
-      var img = imgs[imgs.length - 1];
-      if (!img.getAttribute("src")) return;
+    mediaContainers.forEach(function (media) {
+      var img = media.querySelector("img");
+      if (!img || !img.getAttribute("src")) return;
 
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "image-zoom-btn";
-      btn.setAttribute("aria-label", "Lihat gambar secara full screen");
-      btn.title = "Lihat gambar secara full screen";
+      btn.setAttribute("aria-label", "Lihat gambar lebih besar: " + (img.alt || "Dokumentasi"));
+      btn.title = "Perbesar gambar";
       btn.innerHTML = zoomIcon;
       btn._zoomImg = img;
 
@@ -145,17 +161,21 @@ document.addEventListener("DOMContentLoaded", function () {
       function open() {
         if (btn.isConnected) openLightbox(btn);
       }
-      btn.addEventListener("click", function (e) { e.stopPropagation(); open(); });
+
+      btn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        open();
+      });
       media.addEventListener("click", open);
     });
 
     function collectItems() {
-      items = Array.prototype.map.call(
-        document.querySelectorAll(".image-zoom-btn"),
-        function (b) {
-          return { src: b._zoomImg.currentSrc || b._zoomImg.src, alt: b._zoomImg.alt || "" };
-        }
-      );
+      items = Array.prototype.map.call(document.querySelectorAll(".image-zoom-btn"), function (b) {
+        return {
+          src: b._zoomImg.currentSrc || b._zoomImg.src,
+          alt: b._zoomImg.alt || ""
+        };
+      });
     }
 
     function showCurrent() {
@@ -182,7 +202,9 @@ document.addEventListener("DOMContentLoaded", function () {
       lightbox.hidden = true;
       document.body.classList.remove("lightbox-open");
       lbImg.removeAttribute("src");
-      if (lastFocused && lastFocused.focus) lastFocused.focus();
+      if (lastFocused && lastFocused.focus) {
+        lastFocused.focus();
+      }
     }
 
     function navigate(step) {
@@ -192,16 +214,21 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     closeBtn.addEventListener("click", closeLightbox);
-    prevBtn.addEventListener("click", function () { navigate(-1); });
-    nextBtn.addEventListener("click", function () { navigate(1); });
-    lightbox.addEventListener("click", function (e) {
-      if (e.target === lightbox) closeLightbox();
+    prevBtn.addEventListener("click", function () {
+      navigate(-1);
     });
-    document.addEventListener("keydown", function (e) {
+    nextBtn.addEventListener("click", function () {
+      navigate(1);
+    });
+    lightbox.addEventListener("click", function (event) {
+      if (event.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener("keydown", function (event) {
       if (lightbox.hidden) return;
-      if (e.key === "Escape") closeLightbox();
-      else if (e.key === "ArrowLeft") navigate(-1);
-      else if (e.key === "ArrowRight") navigate(1);
+      if (event.key === "Escape") closeLightbox();
+      else if (event.key === "ArrowLeft") navigate(-1);
+      else if (event.key === "ArrowRight") navigate(1);
     });
   }
 });
